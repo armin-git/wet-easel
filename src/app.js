@@ -226,11 +226,29 @@ function setStagePill(stageNum, status) {
   pill.className = `stage-pill is-${status}`;
 }
 
+function summarizeStrokeAnchors(strokes) {
+  const f = (n) => Number(n).toFixed(2);
+  return strokes
+    .slice(-26)
+    .map((s) => {
+      if (s.tool === "wash" || s.tool === "oval") {
+        return `${s.tool}${s.color}@(${f(s.cx)},${f(s.cy)} r=${f(s.rx)}x${f(s.ry)})`;
+      }
+      const first = s.points[0];
+      const last = s.points[s.points.length - 1];
+      return `${s.tool}${s.color}@[${f(first[0])},${f(first[1])}->${f(last[0])},${f(last[1])}]`;
+    })
+    .join("; ");
+}
+
 async function runSinglePainter(easel, subject, modelId, startStage = 1) {
   const isB = easel === "B";
   const hideName = state.mode === "guess" && !state.guessSolved && !state.guessRevealed;
   const strokes = isB ? state.strokesB : state.strokesA;
-  let priorSummary = strokes.length > 0 ? `Already placed ${strokes.length} strokes.` : "";
+  let priorSummary =
+    strokes.length > 0
+      ? `${strokes.length} strokes already painted at: ${summarizeStrokeAnchors(strokes)}`
+      : "";
 
   if (isB) {
     state.failedStageB = null;
@@ -266,7 +284,8 @@ async function runSinglePainter(easel, subject, modelId, startStage = 1) {
         addJournalEntry(s, res.stageName, res.note);
         setStagePill(s, "done");
       }
-      priorSummary = `${(isB ? state.strokesB : state.strokesA).length} strokes completed. Last layer: ${res.note}`;
+      const currentStrokes = isB ? state.strokesB : state.strokesA;
+      priorSummary = `${currentStrokes.length} strokes completed. Last layer: ${res.note}\nExact placed anchors: ${summarizeStrokeAnchors(currentStrokes)}`;
       ensurePlaying();
       renderFrame();
     } catch (err) {

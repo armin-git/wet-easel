@@ -58,9 +58,9 @@ export function validateStrokes(rawList, stageNumber) {
   const clean = [];
   for (const s of rawList) {
     if (!s || typeof s !== "object") continue;
-    const tool = VALID_TOOLS.has(String(s.tool || "").toLowerCase())
-      ? String(s.tool).toLowerCase()
-      : "curve";
+    const rawTool = String(s.tool || s.shape || "").toLowerCase();
+    if (!VALID_TOOLS.has(rawTool)) continue;
+    const tool = rawTool;
     const color = normalizeColor(s.color);
     const size = Number(s.size);
     const alpha = s.alpha === undefined ? 0.85 : Number(s.alpha);
@@ -142,6 +142,8 @@ Allowed stroke shapes:
 Rules:
 - Use harmonious, rich painter palettes (hex #RRGGBB only). Never leave the canvas blank.
 - Coordinates MUST be between 0.0 and 1.0.
+- When prior layers are listed with coordinates, paint forms and highlights directly ON TOP of those exact (x,y) anchors — never draw a second copy of the subject beside the first one.
+- Keep foreground water/grass/cloud curves wide, sweeping, and painterly rather than random squiggles.
 - ${hideSubjectName ? "Keep your \"note\" completely spoiler-free — never say the subject name!" : "Write a vivid 1-sentence artist studio note describing this layer."}`;
 
   const userPrompt = `Subject to paint: "${subject}"
