@@ -461,7 +461,9 @@ function setMode(mode) {
   els.easelBWrap.hidden = mode !== "duel";
   els.easelGrid.classList.toggle("is-duel", mode === "duel");
   els.duelPickerWrap.hidden = mode !== "duel";
-  els.promptRow.hidden = mode === "guess";
+  els.promptRow.hidden = false;
+  els.promptInput.hidden = mode === "guess";
+  els.promptChips.hidden = mode === "guess";
   els.guessPanel.hidden = mode !== "guess";
   els.journalPanel.hidden = mode === "duel";
   els.paintBtn.textContent =
