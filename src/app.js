@@ -553,11 +553,10 @@ function init() {
   });
 
   els.scrubber.addEventListener("input", () => {
-    stopPlayback();
     const val = Number(els.scrubber.value);
     state.cursorA = Math.min(state.strokesA.length, val);
     state.cursorB = Math.min(state.strokesB.length, val);
-    renderFrame();
+    stopPlayback();
   });
 
   els.pngBtn.addEventListener("click", () => {
